@@ -44,21 +44,6 @@ static class ProviderOptionsTests
         Check(ProviderPreferences.Normalize(new[]{0,0,-1,1,3,999,6}).SequenceEqual(new[]{0,6}),"Preferences retain stable enabled IDs only");
         string keyName=@"Software\KodVsego\Tests\ProviderOptions-"+Guid.NewGuid().ToString("N");
         try{using(var key=Registry.CurrentUser.CreateSubKey(keyName)){
-            const string first = "https://resolver.example/DNS";
-            const string second = "https://resolver.example/dns";
-            DnsRatings.Save(key, DnsTransport.Https, first, DnsVote.Works);
-            DnsRatings.Save(key, DnsTransport.Https, second, DnsVote.Fails);
-            Check(DnsRatings.Read(key, DnsTransport.Https, first) == DnsVote.Works &&
-                DnsRatings.Read(key, DnsTransport.Https, second) == DnsVote.Fails &&
-                DnsRatings.Read(key, DnsTransport.Tls, first) == DnsVote.None,
-                "Votes remain separate for endpoint paths and transports");
-            DnsRatings.Save(key, DnsTransport.Https, first, DnsVote.Fails);
-            Check(DnsRatings.Read(key, DnsTransport.Https, first) == DnsVote.Fails,
-                "Changing a vote replaces the old choice");
-            DnsRatings.Save(key, DnsTransport.Https, first, DnsVote.None);
-            Check(DnsRatings.Read(key, DnsTransport.Https, first) == DnsVote.None &&
-                DnsRatings.Read(key, DnsTransport.Https, second) == DnsVote.Fails,
-                "Reset removes only the selected vote");
             Check(ProviderPreferences.Read(key).Length==0,"Missing preference preserves the complete provider list");
             ProviderPreferences.Save(key,new[]{0,6});Check(ProviderPreferences.Read(key).SequenceEqual(new[]{0,6}),"Visibility survives a settings round trip in an isolated test key");
             bool refused=false;try{ProviderPreferences.Save(key,Dns.AvailableProviders);}catch(InvalidOperationException){refused=true;}

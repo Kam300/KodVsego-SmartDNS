@@ -1450,20 +1450,13 @@ namespace HbAi.XboxDns
                 using (var format = new StringFormat { FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.EllipsisCharacter })
                     g.DrawString(DnsEndpoint, fv, bv, DnsEndpointBounds, format);
             }
-            using (var shape = RoundPath(DnsRatingBounds, 6))
-            using (var fill = new SolidBrush(CardLine))
-                g.FillPath(fill, shape);
-            using (var font = UiFont(fMed, 7.5f))
-            using (var text = new SolidBrush(Ink))
-            using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString("Оценка", font, text, DnsRatingBounds, format);
             if(googleMode){using(var font=UiFont(fBold,10f))using(var brush=new SolidBrush(Ink))g.DrawString("Gemini app · NotebookLM",font,brush,card.X+20,card.Y+33);}
             else DrawServiceIcons(g, new RectangleF(card.X + 20, card.Y + 33, card.Width - 40, 23));
             using (var f = UiFont(fMed, 8f))
             using (var b = new SolidBrush(Accent))
             using (var format = new StringFormat { FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.EllipsisCharacter })
                 g.DrawString(probing ? "Проверяем ответы DNS…" : probeLabels[dnsSet], f, b,
-                    new RectangleF(48, LowerY(636), DnsRatingBounds.Left - 56, 18), format);
+                    new RectangleF(48, LowerY(636), DnsTestButton.Left - 56, 18), format);
             using (var path = RoundPath(DnsTestButton, 8))
             using (var b = new SolidBrush(Selection)) g.FillPath(b, path);
             using (var f = UiFont(fBold, 8f))
@@ -1690,7 +1683,6 @@ namespace HbAi.XboxDns
             }
             if (providerPrevious.Contains(e.Location)) { ScrollProviderPage(-1); return; }
             if (providerNext.Contains(e.Location)) { ScrollProviderPage(1); return; }
-            if (DnsRatingBounds.Contains(e.Location)) { ShowDnsRatings(); return; }
             if (DnsTestButton.Contains(e.Location))
             {
                 if (googleMode && resolverResult == null) CheckGoogleServices();
@@ -1727,10 +1719,10 @@ namespace HbAi.XboxDns
             bool overPower = dx * dx + dy * dy <= rToggle.Width * rToggle.Width / 4.0;
             if (powerHovered != overPower) { powerHovered = overPower; Invalidate(rToggleGlow()); }
             bool overTheme=rTheme.Contains(e.Location);if(themeHovered!=overTheme){themeHovered=overTheme;Invalidate();}
-            bool hand = active&&LatencyStatusBounds.Contains(e.Location) || rSettings.Contains(e.Location) || rVersion.Contains(e.Location) || (ConnectionModeButton.Contains(e.Location)||ConnectionProtocolButton.Contains(e.Location)) || (rAgOption.Contains(e.Location) && (!googleMode&&!HasLegacyAntigravityState||!AntigravityCardInfoOnly)) || rTheme.Contains(e.Location) || rClose.Contains(e.Location) || rGroup.Contains(e.Location) || rSite.Contains(e.Location) || rBrand.Contains(e.Location) || ProviderBar.Contains(e.Location) || DnsTestButton.Contains(e.Location) || DnsRatingBounds.Contains(e.Location)
+            bool hand = active&&LatencyStatusBounds.Contains(e.Location) || rSettings.Contains(e.Location) || rVersion.Contains(e.Location) || (ConnectionModeButton.Contains(e.Location)||ConnectionProtocolButton.Contains(e.Location)) || (rAgOption.Contains(e.Location) && (!googleMode&&!HasLegacyAntigravityState||!AntigravityCardInfoOnly)) || rTheme.Contains(e.Location) || rClose.Contains(e.Location) || rGroup.Contains(e.Location) || rSite.Contains(e.Location) || rBrand.Contains(e.Location) || ProviderBar.Contains(e.Location) || DnsTestButton.Contains(e.Location)
                         || dx * dx + dy * dy <= rToggle.Width * rToggle.Width / 4.0;
             Cursor = hand && !busy ? Cursors.Hand : Cursors.Default;
-            string tip = DnsRatingBounds.Contains(e.Location) ? "Личная оценка адреса DNS" : DnsEndpointBounds.Contains(e.Location) ? DnsEndpointLabel + " · " + DnsEndpoint : LatencyStatusBounds.Contains(e.Location)&&active?ConnectionLatencyTip:rSite.Contains(e.Location)?"Информация и настройка "+Dns.Name[dnsSet]+"\n"+Dns.Url[dnsSet]:CheckerStatusBounds.Contains(e.Location)?CheckerTip:!googleMode&&!HasLegacyAntigravityState&&rAgOption.Contains(e.Location)?(!localMode?"Нажмите галочку: программа автоматически переключится в способ «2 · Через приложение (DoH)» с маршрутом Antigravity через "+Dns.Name[localAntigravityProvider]+".":ManagedDns.Running?"Нажмите справа для смены DNS Antigravity без отключения основного DNS. Новый сервер сначала проверяется.":"Галочка включает отдельный DoH для API Antigravity ("+Dns.Name[localAntigravityProvider]+"); справа можно сменить провайдера."):ConnectionProtocolButton.Contains(e.Location)?(ConnectionChangeLocked?"Сначала выключите DNS для смены шифрования":"Шифрование: "+ConnectionUi.ProtocolName(Transport)+". Нажмите для выбора HTTPS, TLS или обычного DNS."):ConnectionModeButton.Contains(e.Location) ? (ConnectionChangeLocked?"Для смены способа сначала выключите DNS":ConnectionHint+". Нажмите для выбора способа подключения.") : rSettings.Contains(e.Location)?"Настройки":providerPrevious.Contains(e.Location)?"Предыдущие 3 варианта":providerNext.Contains(e.Location)?"Следующие 3 варианта":rVersion.Contains(e.Location)?(availableUpdate==null?"Проверить обновления":"Доступна новая версия "+availableUpdate.Version):rTheme.Contains(e.Location) ? (darkTheme ? "Светлая тема" : "Тёмная тема") : null;
+            string tip = DnsEndpointBounds.Contains(e.Location) ? DnsEndpointLabel + " · " + DnsEndpoint : LatencyStatusBounds.Contains(e.Location)&&active?ConnectionLatencyTip:rSite.Contains(e.Location)?"Информация и настройка "+Dns.Name[dnsSet]+"\n"+Dns.Url[dnsSet]:CheckerStatusBounds.Contains(e.Location)?CheckerTip:!googleMode&&!HasLegacyAntigravityState&&rAgOption.Contains(e.Location)?(!localMode?"Нажмите галочку: программа автоматически переключится в способ «2 · Через приложение (DoH)» с маршрутом Antigravity через "+Dns.Name[localAntigravityProvider]+".":ManagedDns.Running?"Нажмите справа для смены DNS Antigravity без отключения основного DNS. Новый сервер сначала проверяется.":"Галочка включает отдельный DoH для API Antigravity ("+Dns.Name[localAntigravityProvider]+"); справа можно сменить провайдера."):ConnectionProtocolButton.Contains(e.Location)?(ConnectionChangeLocked?"Сначала выключите DNS для смены шифрования":"Шифрование: "+ConnectionUi.ProtocolName(Transport)+". Нажмите для выбора HTTPS, TLS или обычного DNS."):ConnectionModeButton.Contains(e.Location) ? (ConnectionChangeLocked?"Для смены способа сначала выключите DNS":ConnectionHint+". Нажмите для выбора способа подключения.") : rSettings.Contains(e.Location)?"Настройки":providerPrevious.Contains(e.Location)?"Предыдущие 3 варианта":providerNext.Contains(e.Location)?"Следующие 3 варианта":rVersion.Contains(e.Location)?(availableUpdate==null?"Проверить обновления":"Доступна новая версия "+availableUpdate.Version):rTheme.Contains(e.Location) ? (darkTheme ? "Светлая тема" : "Тёмная тема") : null;
             if (themeTip.GetToolTip(this) != tip) themeTip.SetToolTip(this, tip);
             if (e.Button == MouseButtons.Left && draggingWindow)
             {
